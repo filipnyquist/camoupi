@@ -1,0 +1,40 @@
+{
+  "name": "camoupi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "pi extension: drive Camoufox for AI-driven web pentesting (sessions, network log, XSS oracles)",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "smoke": "node test/smoke.ts",
+    "test": "node test/tools.test.ts",
+    "fetch": "XDG_CACHE_HOME=$HOME/.cache/camoupi CAMOUFOX_TELEMETRY=0 camoufox fetch"
+  },
+  "dependencies": {
+    "camoufox": "0.5.9",
+    "playwright-core": "1.62.1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.15"
+  }
+}
