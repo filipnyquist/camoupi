@@ -35,7 +35,7 @@ Command: `/camoupi status|launch|close|headed on|off|proxy <url>|off`.
 | `cf_screenshot` | file + optional inline image |
 | `cf_console` | console, page errors, dialogs, crashes |
 | `cf_dialogs` | check/wait for dialogs by marker, action, type — XSS confirmation; `set_policy=accept|dismiss`, `screenshot=true|false`, `show_screenshot=true` |
-| `cf_net_list` / `cf_net_get` | traffic list with filters; details, paged bodies, regex search, secret redaction |
+| `cf_net_list` / `cf_net_get` | traffic list with filters; details, paged bodies, regex search, full headers (incl. cookies/auth) |
 | `cf_net_replay` | replay with patch (params/headers/body/body_params); `render=true` runs it in the browser |
 | `cf_tabs`, `cf_storage`, `cf_net_route`, `cf_net_export`, `cf_ws` | deferred (loaded via tool search) |
 

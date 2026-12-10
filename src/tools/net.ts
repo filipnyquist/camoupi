@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { Type } from "typebox";
 import type { Route } from "playwright-core";
 import { filterRecords, fmtLine, type NetRecord, toCurl, toHar } from "../net.ts";
-import { clip, Counter, redactHeaders, sz } from "../util.ts";
+import { clip, Counter, sz } from "../util.ts";
 import { delta, type Deps, finish, mark, settle, spill } from "./common.ts";
 import { StringEnum } from "./common.ts";
 
@@ -60,14 +60,13 @@ export function registerNetTools({ pi, rt }: Deps) {
 	pi.registerTool({
 		name: "cf_net_get", label: "Request details", ...seq,
 		description: "Show one captured request/response. part: summary (default), request (headers+body), response (headers+body), headers, body (response body), all. " +
-			"Large bodies are paged with offset/limit; search (regex) returns matches with context instead (good for finding reflections). Secret-looking headers are redacted unless reveal_secrets=true. save_to writes the raw response body to a file.",
+			"Large bodies are paged with offset/limit; search (regex) returns matches with context instead (good for finding reflections). save_to writes the raw response body to a file.",
 		parameters: Type.Object({
 			id: Type.String(),
 			part: Type.Optional(StringEnum(["summary", "request", "response", "headers", "body", "all"] as const)),
 			offset: Type.Optional(Type.Number()),
 			limit: Type.Optional(Type.Number({ description: "body chars, default 6000" })),
 			search: Type.Optional(Type.String({ description: "regex searched in request+response bodies" })),
-			reveal_secrets: Type.Optional(Type.Boolean()),
 			save_to: Type.Optional(Type.String()),
 		}),
 		async execute(_id, p) {
@@ -75,7 +74,7 @@ export function registerNetTools({ pi, rt }: Deps) {
 				const s = await rt.session();
 				const r = s.store.get(p.id);
 				const body = (await s.store.body(r))?.toString("utf8");
-				const hdrs = (h?: Record<string, string>) => Object.entries(redactHeaders(h ?? {}, p.reveal_secrets)).map(([k, v]) => `  ${k}: ${v}`).join("\n");
+				const hdrs = (h?: Record<string, string>) => Object.entries(h ?? {}).map(([k, v]) => `  ${k}: ${v}`).join("\n");
 				if (p.save_to) { const b = await s.store.body(r); if (b) await writeFile(p.save_to, b); }
 				const lines = [fmtLine(r), `url: ${r.url}`];
 				if (r.failure) lines.push("failure: " + r.failure);

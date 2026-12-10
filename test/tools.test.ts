@@ -43,6 +43,9 @@ await call("cf_act", { steps: [{ op: "fill", target: "textarea[name=comment]", v
 const list = await call("cf_net_list", {}, /POST 200/);
 const postId = list.split("\n").find((l) => l.includes("POST"))!.split(" ")[0];
 await call("cf_net_get", { id: postId, part: "request" }, /comment=hello/);
+await call("cf_navigate", { url: base + "/login", snapshot: false }, /set-cookie/);
+await call("cf_net_list", { path_regex: "/login" }, /set-cookie/);
+await call("cf_net_get", { id: (await call("cf_net_list", { path_regex: "/login" })).trim().split("\n").at(-1)!.split(" ")[0], part: "headers" }, /set-cookie: sid=abc123/);
 const getId = (await call("cf_navigate", { url: base + "/reflect?q=hi", snapshot: false }, /200/)).match(/requests: (r\d+)/)![1];
 await call("cf_net_replay", { id: getId, patch: { params: { q: "<img src=x onerror=alert('m1')>" } }, grep: "onerror=alert" }, /grep[\s\S]*@\d+/, 600);
 await call("cf_net_replay", { id: getId, patch: { params: { q: "<img src=x onerror=alert('m2')>" } }, render: true }, /DIALOG d\d+ alert\("m2"\)/, 600);
@@ -77,7 +80,7 @@ await call("cf_session", { action: "use", name: "main" }, /main \(active\)/);
 await call("cf_console", {}, /dialog/);
 await call("cf_net_export", { format: "har" }, /exported \d+ requests/);
 await call("cf_screenshot", { inline: true }, /image\/jpeg/);
-await call("cf_storage", { area: "cookies", action: "list" }, /sid=<6 chars>/);
+await call("cf_storage", { area: "cookies", action: "list" }, /sid="abc123"/);
 await call("cf_tabs", { action: "list" }, /t1 \*/);
 for (const h of handlers.get("session_shutdown") ?? []) await h({}, { cwd });
 server.close();

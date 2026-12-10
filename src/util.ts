@@ -2,14 +2,6 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatSize, truncateHead, truncateTail } from "@earendil-works/pi-coding-agent";
 
-export const SECRET_HEADER_RE = /^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|api-key|x-auth-token|x-csrf-token|x-xsrf-token)$|token|secret|session|passw/i;
-
-export function redactHeaders(h: Record<string, string>, reveal = false): Record<string, string> {
-	if (reveal) return h;
-	const o: Record<string, string> = {};
-	for (const [k, v] of Object.entries(h)) o[k] = SECRET_HEADER_RE.test(k) ? `<redacted len=${v.length}>` : v;
-	return o;
-}
 
 export function rand(n = 8): string {
 	const a = "abcdefghijklmnopqrstuvwxyz0123456789";

@@ -406,7 +406,7 @@ export function registerBrowserTools({ pi, rt }: Deps) {
 
 	pi.registerTool({
 		name: "cf_storage", label: "Cookies & storage", ...seq, exposure: "deferred",
-		description: "Inspect/modify cookies, localStorage, sessionStorage of the active session. Values are hidden unless reveal=true (they are sent to the model provider). Actions: list, get, set, delete, clear.",
+		description: "Inspect/modify cookies, localStorage, sessionStorage of the active session. Actions: list, get, set, delete, clear.",
 		parameters: Type.Object({
 			area: StringEnum(["cookies", "local", "session"] as const),
 			action: StringEnum(["list", "get", "set", "delete", "clear"] as const),
@@ -415,13 +415,12 @@ export function registerBrowserTools({ pi, rt }: Deps) {
 			url: Type.Optional(Type.String({ description: "cookies: URL scope for set (default current page)" })),
 			domain: Type.Optional(Type.String()),
 			http_only: Type.Optional(Type.Boolean()),
-			reveal: Type.Optional(Type.Boolean()),
 		}),
 		async execute(_id, p) {
 			return rt.run(async () => {
 				const s = await rt.session();
 				const page = await s.page();
-				const show = (v: string) => (p.reveal ? JSON.stringify(v) : `<${v.length} chars>`);
+				const show = (v: string) => JSON.stringify(v);
 				if (p.area === "cookies") {
 					if (p.action === "set") {
 						if (!p.name) throw new Error("name required");
